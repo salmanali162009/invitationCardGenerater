@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard - SendInvite AI</title>
+  <meta name="description" content="Manage your saved invitation designs, drafts, favorite templates, digital RSVP events, and download history." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="icon" href="assets/logo.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="css/enhancements.css" />
+  <style>
+    .dash-wrap { max-width: 1200px; margin: 110px auto 60px; padding: 0 24px; }
+    .dash-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .dash-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+    .dash-card {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .dash-thumb { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; background: var(--bg-secondary); }
+    .dash-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .empty-state { text-align: center; padding: 48px 20px; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <nav class="nav-container" aria-label="Main navigation">
+      <a href="index.html" class="logo">
+        <img src="assets/logo.png" alt="SendInvite Logo" class="logo-img" />
+        <span class="logo-text">Send<span class="logo-accent">Invite</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#generator">Card Generator</a></li>
+        <li><a href="index.html#pro-studio">Pro Studio</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="pricing.html">Pricing</a></li>
+      </ul>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme"><i class="fa-solid fa-sun"></i></button>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="dash-wrap">
+    <div class="dash-header">
+      <div>
+        <h1 class="section-title" style="text-align:left;">My Invitation <span class="gradient-text">Dashboard</span></h1>
+        <p style="color:var(--text-muted);font-size:14px;" id="accountStatusLine">Local Workspace Mode (Saved on this browser)</p>
+      </div>
+      <a href="index.html#pro-studio" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Create New Card</a>
+    </div>
+
+    <div class="dash-tabs" role="tablist">
+      <button class="tab-btn active" data-dash-tab="designs"><i class="fa-solid fa-palette"></i> Saved Designs</button>
+      <button class="tab-btn" data-dash-tab="events"><i class="fa-solid fa-calendar-check"></i> Digital Events &amp; RSVPs</button>
+      <button class="tab-btn" data-dash-tab="favorites"><i class="fa-solid fa-heart"></i> Favorites</button>
+      <button class="tab-btn" data-dash-tab="downloads"><i class="fa-solid fa-clock-rotate-left"></i> Download History</button>
+      <button class="tab-btn" data-dash-tab="account"><i class="fa-solid fa-cloud"></i> Account &amp; Cloud Sync</button>
+    </div>
+
+    <section id="dashPanelDesigns"></section>
+    <section id="dashPanelEvents" style="display:none;"></section>
+    <section id="dashPanelFavorites" style="display:none;"></section>
+    <section id="dashPanelDownloads" style="display:none;"></section>
+    <section id="dashPanelAccount" style="display:none;">
+      <div class="dash-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+        <div class="dash-card">
+          <h3><i class="fa-solid fa-database"></i> Cloud Backend Integration (Supabase)</h3>
+          <p style="font-size:13px;color:var(--text-muted);">To enable multi-device cloud storage and user authentication without changing the Vanilla JS stack, connect your Supabase project URL &amp; public Anon Key:</p>
+          <input type="url" id="cloudUrlInput" class="control-input" placeholder="https://your-project.supabase.co" />
+          <input type="text" id="cloudKeyInput" class="control-input" placeholder="Public Anon Key" />
+          <button type="button" id="saveCloudCfgBtn" class="btn btn-secondary">Save Cloud Config</button>
+        </div>
+        <div class="dash-card">
+          <h3><i class="fa-solid fa-user-shield"></i> User Account</h3>
+          <form id="authForm" style="display:flex;flex-direction:column;gap:10px;">
+            <input type="text" id="authName" class="control-input" placeholder="Full Name (for registration)" />
+            <input type="email" id="authEmail" class="control-input" required placeholder="Email address" />
+            <input type="password" id="authPassword" class="control-input" required placeholder="Password" />
+            <div style="display:flex;gap:10px;">
+              <button type="submit" class="btn btn-primary" style="flex:1;">Sign In</button>
+              <button type="button" id="registerBtn" class="btn btn-secondary" style="flex:1;">Register</button>
+            </div>
+          </form>
+          <button type="button" id="signOutBtn" class="btn btn-secondary" style="display:none;">Sign Out</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/templates-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app-enhancements.js"></script>
+  <script>
+    (function () {
+      var panels = {
+        designs: document.getElementById('dashPanelDesigns'),
+        events: document.getElementById('dashPanelEvents'),
+        favorites: document.getElementById('dashPanelFavorites'),
+        downloads: document.getElementById('dashPanelDownloads'),
+        account: document.getElementById('dashPanelAccount')
+      };
+
+      document.querySelectorAll('[data-dash-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-dash-tab]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          var key = btn.getAttribute('data-dash-tab');
+          Object.keys(panels).forEach(function (k) { panels[k].style.display = (k === key) ? 'block' : 'none'; });
+        });
+      });
+
+      function renderDesigns() {
+        var list = window.SendInviteStorage.getSavedDesigns();
+        if (!list.length) {
+          panels.designs.innerHTML = '<div class="empty-state"><i class="fa-regular fa-folder-open" style="font-size:32px;margin-bottom:10px;"></i><h3>No Saved Designs Yet</h3><p>Open the Pro Studio, customize your card, and click Save to access it here anytime.</p></div>';
+          return;
+        }
+        var grid = document.createElement('div');
+        grid.className = 'dash-grid';
+        list.forEach(function (d) {
+          var card = document.createElement('div');
+          card.className = 'dash-card';
+          card.innerHTML =
+            (d.thumbnail ? '<img src="' + d.thumbnail + '" alt="' + d.title + '" class="dash-thumb" />' : '<div class="dash-thumb"></div>') +
+            '<div><h4>' + (d.title || 'Untitled') + '</h4><small style="color:var(--text-muted);">Updated ' + new Date(d.updatedAt).toLocaleDateString() + '</small></div>' +
+            '<div class="dash-actions">' +
+              '<a href="index.html?designId=' + encodeURIComponent(d.id) + '#pro-studio" class="tool-btn active"><i class="fa-solid fa-pen"></i> Edit</a>' +
+              '<button type="button" class="tool-btn" data-dup="' + d.id + '"><i class="fa-solid fa-copy"></i> Duplicate</button>' +
+              '<button type="button" class="tool-btn" data-del="' + d.id + '"><i class="fa-solid fa-trash"></i></button>' +
+            '</div>';
+          card.querySelector('[data-dup]').onclick = function () { window.SendInviteStorage.duplicateDesign(d.id); renderDesigns(); };
+          card.querySelector('[data-del]').onclick = function () {
+            if (confirm('Delete "' + (d.title || 'this design') + '"?')) {
+              window.SendInviteStorage.deleteDesign(d.id);
+              renderDesigns();
+            }
+          };
+          grid.appendChild(card);
+        });
+        panels.designs.innerHTML = '';
+        panels.designs.appendChild(grid);
+      }
+
+      function renderEvents() {
+        var list = window.SendInviteStorage.getEvents();
+        if (!list.length) {
+          panels.events.innerHTML = '<div class="empty-state"><h3>No Digital Events Published</h3><p>Click "Publish & RSVP" in Pro Studio to create a live shareable event page with countdown and guest list.</p></div>';
+          return;
+        }
+        var grid = document.createElement('div');
+        grid.className = 'dash-grid';
+        list.forEach(function (evt) {
+          var encoded = btoa(unescape(encodeURIComponent(JSON.stringify(evt))));
+          var url = 'invite.html?id=' + encodeURIComponent(evt.id) + '#data=' + encoded;
+          var rsvpCount = (evt.rsvps || []).length;
+          var card = document.createElement('div');
+          card.className = 'dash-card';
+          card.innerHTML =
+            '<h4>' + evt.title + '</h4>' +
+            '<p style="font-size:13px;color:var(--text-muted);">' + (evt.venue || 'No venue') + '</p>' +
+            '<p style="font-size:13px;"><strong>' + rsvpCount + '</strong> RSVPs recorded</p>' +
+            '<a href="' + url + '" class="btn btn-primary" style="padding:8px 12px;font-size:13px;">Manage RSVPs &amp; Check-In</a>';
+          grid.appendChild(card);
+        });
+        panels.events.innerHTML = '';
+        panels.events.appendChild(grid);
+      }
+
+      function renderFavorites() {
+        var favIds = window.SendInviteTemplates ? window.SendInviteTemplates.getFavorites() : [];
+        if (!favIds.length) {
+          panels.favorites.innerHTML = '<div class="empty-state"><h3>No Favorite Templates</h3><p>Click the heart icon on any template in the search results to save it here.</p></div>';
+          return;
+        }
+        var all = window.SendInviteTemplates.getAllTemplatesFlat();
+        var grid = document.createElement('div');
+        grid.className = 'dash-grid';
+        favIds.forEach(function (id) {
+          var t = all.find(function (x) { return x.id === id; });
+          if (!t) return;
+          var card = document.createElement('div');
+          card.className = 'dash-card';
+          card.innerHTML = '<h4>' + t.title + '</h4><p style="font-size:12px;color:var(--text-muted);">Category: ' + t.category + '</p>' +
+            '<a href="index.html?category=' + encodeURIComponent(t.category) + '#generator" class="btn btn-secondary">Use Template</a>';
+          grid.appendChild(card);
+        });
+        panels.favorites.innerHTML = '';
+        panels.favorites.appendChild(grid);
+      }
+
+      function renderDownloads() {
+        var list = window.SendInviteStorage.getDownloadHistory();
+        if (!list.length) {
+          panels.downloads.innerHTML = '<div class="empty-state"><h3>No Downloads Yet</h3><p>Your exported PNG, JPG, and PDF cards will appear here.</p></div>';
+          return;
+        }
+        panels.downloads.innerHTML = list.map(function (item) {
+          return '<div class="guest-row"><div><strong>' + item.title + '</strong> (' + item.format + ' • ' + item.dimensions + ')</div><small style="color:var(--text-muted);">' + new Date(item.timestamp).toLocaleString() + '</small></div>';
+        }).join('');
+      }
+
+      // Account & Cloud Sync
+      var cfg = window.SendInviteStorage.getCloudConfig();
+      document.getElementById('cloudUrlInput').value = cfg.url || '';
+      document.getElementById('cloudKeyInput').value = cfg.anonKey || '';
+      document.getElementById('saveCloudCfgBtn').onclick = function () {
+        window.SendInviteStorage.setCloudConfig(
+          document.getElementById('cloudUrlInput').value,
+          document.getElementById('cloudKeyInput').value
+        );
+        alert('Cloud configuration saved!');
+      };
+
+      var session = window.SendInviteStorage.getSession();
+      if (session && session.user) {
+        document.getElementById('accountStatusLine').textContent = 'Signed in as ' + session.user.email + ' (Cloud Sync Active)';
+        document.getElementById('signOutBtn').style.display = 'inline-flex';
+      }
+
+      document.getElementById('authForm').onsubmit = function (e) {
+        e.preventDefault();
+        window.SendInviteStorage.signIn(
+          document.getElementById('authEmail').value,
+          document.getElementById('authPassword').value
+        ).then(function () { location.reload(); })
+         .catch(function (err) { alert(err.message); });
+      };
+      document.getElementById('registerBtn').onclick = function () {
+        window.SendInviteStorage.signUp(
+          document.getElementById('authEmail').value,
+          document.getElementById('authPassword').value,
+          document.getElementById('authName').value
+        ).then(function () { alert('Registration submitted! Check your email or sign in.'); })
+         .catch(function (err) { alert(err.message); });
+      };
+      document.getElementById('signOutBtn').onclick = function () {
+        window.SendInviteStorage.signOut().then(function () { location.reload(); });
+      };
+
+      renderDesigns();
+      renderEvents();
+      renderFavorites();
+      renderDownloads();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Invitation &amp; RSVP - SendInvite AI</title>
+  <meta name="description" content="View event details, countdown timer, location map, and submit your RSVP online with SendInvite AI." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="icon" href="assets/logo.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="css/enhancements.css" />
+  <style>
+    .invite-page-wrap { max-width: 960px; margin: 110px auto 60px; padding: 0 20px; }
+    .invite-hero-card {
+      background: linear-gradient(135deg, rgba(76, 29, 149, 0.55), rgba(30, 27, 75, 0.85));
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: var(--glass-shadow);
+      margin-bottom: 28px;
+    }
+    .countdown-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(64px, 100px));
+      gap: 12px; justify-content: center; margin: 24px 0;
+    }
+    .cd-box {
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 8px;
+    }
+    .cd-num { font-size: 26px; font-weight: 700; color: var(--primary-light); display: block; }
+    .cd-lbl { font-size: 11px; text-transform: uppercase; color: var(--text-muted); }
+    .invite-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .invite-card {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius); padding: 24px;
+    }
+    .rsvp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat-pill strong { display: block; font-size: 20px; color: var(--primary-light); }
+    .stat-pill span { font-size: 11px; color: var(--text-muted); }
+    .guest-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 8px; font-size: 13px;
+    }
+    @media (max-width: 768px) { .invite-grid { grid-template-columns: 1fr; } .rsvp-stats { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <nav class="nav-container" aria-label="Main navigation">
+      <a href="index.html" class="logo">
+        <img src="assets/logo.png" alt="SendInvite Logo" class="logo-img" />
+        <span class="logo-text">Send<span class="logo-accent">Invite</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#pro-studio">Create Yours</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+      </ul>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme"><i class="fa-solid fa-sun"></i></button>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="invite-page-wrap">
+    <div id="passwordGate" class="invite-card" style="display:none; max-width:440px; margin:40px auto; text-align:center;">
+      <h2><i class="fa-solid fa-lock"></i> Private Invitation</h2>
+      <p style="color:var(--text-muted); margin:10px 0 18px;">Please enter the event passcode to view this invitation.</p>
+      <input type="password" id="gatePassInput" class="control-input" placeholder="Enter passcode..." style="margin-bottom:12px;" />
+      <button type="button" class="btn btn-primary" id="gateUnlockBtn" style="width:100%;">Unlock Invitation</button>
+    </div>
+
+    <div id="inviteContent">
+      <section class="invite-hero-card">
+        <p class="hero-badge" style="display:inline-flex;margin-bottom:14px;"><i class="fa-solid fa-envelope-open-text"></i> <span id="evtHostLabel">You Are Invited</span></p>
+        <h1 id="evtTitle" style="font-family:var(--font-heading);font-size:clamp(28px,5vw,46px);margin-bottom:10px;">Celebration Event</h1>
+        <p id="evtDesc" style="max-width:620px;margin:0 auto;color:var(--text-muted);"></p>
+
+        <div class="countdown-grid" id="countdownGrid">
+          <div class="cd-box"><span class="cd-num" id="cdDays">00</span><span class="cd-lbl">Days</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdHours">00</span><span class="cd-lbl">Hours</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdMins">00</span><span class="cd-lbl">Mins</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdSecs">00</span><span class="cd-lbl">Secs</span></div>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+          <a id="addGoogleCalBtn" target="_blank" rel="noopener" class="btn btn-secondary"><i class="fa-regular fa-calendar-plus"></i> Google Calendar</a>
+          <button type="button" id="downloadIcsBtn" class="btn btn-secondary"><i class="fa-solid fa-calendar-arrow-down"></i> Download .ICS</button>
+          <a id="openMapsBtn" target="_blank" rel="noopener" class="btn btn-primary"><i class="fa-solid fa-location-dot"></i> View on Google Maps</a>
+        </div>
+      </section>
+
+      <div class="invite-grid">
+        <!-- Event Info & QR -->
+        <section class="invite-card">
+          <h2 style="font-size:20px;margin-bottom:14px;"><i class="fa-solid fa-circle-info"></i> Event Details</h2>
+          <p style="margin-bottom:10px;"><strong><i class="fa-regular fa-clock"></i> Date &amp; Time:</strong> <span id="evtDateDisplay">TBA</span></p>
+          <p style="margin-bottom:16px;"><strong><i class="fa-solid fa-map-pin"></i> Venue:</strong> <span id="evtVenueDisplay">TBA</span></p>
+          <div style="text-align:center;padding:16px;background:var(--surface);border-radius:12px;border:1px solid var(--border);">
+            <canvas id="inviteShareQr" style="margin:0 auto;border-radius:8px;border:4px solid #fff;"></canvas>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:8px;">Scan to open &amp; share this digital invitation</p>
+          </div>
+        </section>
+
+        <!-- RSVP Form -->
+        <section class="invite-card">
+          <h2 style="font-size:20px;margin-bottom:14px;"><i class="fa-solid fa-check-to-slot"></i> RSVP Online</h2>
+          <form id="rsvpForm">
+            <div class="control-group">
+              <label class="control-label" for="rsvpName">Your Full Name</label>
+              <input type="text" id="rsvpName" class="control-input" required placeholder="e.g. Ayesha Khan" />
+            </div>
+            <div class="control-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div>
+                <label class="control-label" for="rsvpStatus">Response</label>
+                <select id="rsvpStatus" class="control-input control-select">
+                  <option value="attending">Joyfully Accept</option>
+                  <option value="declined">Regretfully Decline</option>
+                </select>
+              </div>
+              <div>
+                <label class="control-label" for="rsvpGuests">Attendees</label>
+                <input type="number" id="rsvpGuests" class="control-input" min="1" max="20" value="1" />
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="rsvpDiet">Dietary Preferences (Optional)</label>
+              <input type="text" id="rsvpDiet" class="control-input" placeholder="e.g. Halal, Vegetarian, Nut-free" />
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="rsvpMsg">Message for the Host</label>
+              <textarea id="rsvpMsg" class="control-input control-textarea" rows="2" placeholder="Best wishes..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;"><i class="fa-solid fa-paper-plane"></i> Submit RSVP</button>
+          </form>
+
+          <div id="rsvpConfirmation" style="display:none;text-align:center;padding:16px;margin-top:14px;background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:12px;">
+            <h3 style="color:#34d399;margin-bottom:6px;">RSVP Confirmed!</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">Show this QR Check-In Pass at the event entrance:</p>
+            <canvas id="guestTicketQr" style="margin:0 auto;border-radius:8px;border:4px solid #fff;"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- Guest List Management (Host View) -->
+      <section class="invite-card" style="margin-top:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+          <h2 style="font-size:20px;"><i class="fa-solid fa-users"></i> Guest List &amp; Check-In</h2>
+          <button type="button" id="exportCsvBtn" class="btn btn-secondary" style="padding:8px 14px;font-size:13px;"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+        </div>
+        <div class="rsvp-stats" id="rsvpStats"></div>
+        <div id="guestListContainer"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/qrcode.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app-enhancements.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var eventId = params.get('id') || 'demo_event';
+      var eventData = {
+        id: eventId,
+        title: "Sarah's 25th Birthday Celebration",
+        host: 'The Johnson Family',
+        dateText: 'December 20, 2026 at 7:00 PM',
+        isoDate: '2026-12-20T19:00:00',
+        venue: 'Grand Rosewood Hall, 123 Main Street',
+        description: 'Join us for an unforgettable evening of joy, dinner, and celebration!'
+      };
+
+      try {
+        if (window.location.hash && window.location.hash.indexOf('#data=') === 0) {
+          var raw = decodeURIComponent(escape(atob(window.location.hash.slice(6))));
+          var parsed = JSON.parse(raw);
+          eventData = Object.assign(eventData, parsed);
+        } else if (window.SendInviteStorage) {
+          var stored = window.SendInviteStorage.getEventById(eventId);
+          if (stored) eventData = Object.assign(eventData, stored);
+        }
+      } catch (e) {}
+
+      // Password gate if configured
+      if (eventData.passcode) {
+        document.getElementById('passwordGate').style.display = 'block';
+        document.getElementById('inviteContent').style.display = 'none';
+        document.getElementById('gateUnlockBtn').onclick = function () {
+          if (document.getElementById('gatePassInput').value === eventData.passcode) {
+            document.getElementById('passwordGate').style.display = 'none';
+            document.getElementById('inviteContent').style.display = 'block';
+          } else {
+            alert('Incorrect passcode.');
+          }
+        };
+      }
+
+      document.getElementById('evtTitle').textContent = eventData.title;
+      document.getElementById('evtHostLabel').textContent = eventData.host || 'You Are Invited';
+      document.getElementById('evtDesc').textContent = eventData.description || '';
+      document.getElementById('evtDateDisplay').textContent = eventData.dateText || 'TBA';
+      document.getElementById('evtVenueDisplay').textContent = eventData.venue || 'TBA';
+      document.getElementById('openMapsBtn').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(eventData.venue || 'Event Venue');
+
+      // Calendar links
+      var gCalUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
+        encodeURIComponent(eventData.title) + '&details=' + encodeURIComponent(eventData.description || '') +
+        '&location=' + encodeURIComponent(eventData.venue || '');
+      document.getElementById('addGoogleCalBtn').href = gCalUrl;
+      document.getElementById('downloadIcsBtn').onclick = function () {
+        var ics = [
+          'BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT',
+          'SUMMARY:' + eventData.title,
+          'DESCRIPTION:' + (eventData.description || ''),
+          'LOCATION:' + (eventData.venue || ''),
+          'END:VEVENT', 'END:VCALENDAR'
+        ].join('\r\n');
+        var blob = new Blob([ics], { type: 'text/calendar' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'event-invite.ics';
+        a.click();
+      };
+
+      if (window.SendInviteQR) {
+        window.SendInviteQR.renderToCanvas(document.getElementById('inviteShareQr'), window.location.href, { size: 160 });
+      }
+
+      // Countdown
+      var cleanDateStr = String(eventData.isoDate || eventData.dateText || '2026-12-31 20:00:00').replace(/\s+at\s+/i, ' ');
+      var targetTime = new Date(cleanDateStr).getTime();
+      function updateCountdown() {
+        var diff = Math.max(0, (isNaN(targetTime) ? Date.now() + 864000000 : targetTime) - Date.now());
+        var d = Math.floor(diff / 86400000);
+        var h = Math.floor((diff % 86400000) / 3600000);
+        var m = Math.floor((diff % 3600000) / 60000);
+        var s = Math.floor((diff % 60000) / 1000);
+        document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
+        document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+        document.getElementById('cdMins').textContent = String(m).padStart(2, '0');
+        document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // Guest List & RSVP
+      function renderGuests() {
+        var list = window.SendInviteStorage ? window.SendInviteStorage.getRsvpsForEvent(eventData.id) : [];
+        var attending = list.filter(function (g) { return g.status === 'attending'; });
+        var declined = list.filter(function (g) { return g.status === 'declined'; });
+        var totalHeads = attending.reduce(function (acc, g) { return acc + (parseInt(g.guests, 10) || 1); }, 0);
+        var checked = list.filter(function (g) { return g.checkedIn; }).length;
+
+        document.getElementById('rsvpStats').innerHTML =
+          '<div class="stat-pill"><strong>' + attending.length + '</strong><span>Accepted</span></div>' +
+          '<div class="stat-pill"><strong>' + declined.length + '</strong><span>Declined</span></div>' +
+          '<div class="stat-pill"><strong>' + totalHeads + '</strong><span>Total Guests</span></div>' +
+          '<div class="stat-pill"><strong>' + checked + '</strong><span>Checked In</span></div>';
+
+        var container = document.getElementById('guestListContainer');
+        if (!list.length) {
+          container.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">No RSVPs yet. Be the first to respond!</p>';
+          return;
+        }
+        container.innerHTML = '';
+        list.forEach(function (g) {
+          var row = document.createElement('div');
+          row.className = 'guest-row';
+          row.innerHTML =
+            '<div><strong>' + g.name + '</strong> (' + g.guests + ' guest' + (g.guests > 1 ? 's' : '') + ') ' +
+            '<span style="color:' + (g.status === 'attending' ? '#34d399' : '#f87171') + ';">• ' + g.status + '</span>' +
+            (g.diet ? '<div style="font-size:11px;color:var(--text-muted);">Diet: ' + g.diet + '</div>' : '') +
+            '</div>' +
+            '<button type="button" class="tool-btn ' + (g.checkedIn ? 'active' : '') + '">' +
+            (g.checkedIn ? '<i class="fa-solid fa-check"></i> Checked In' : 'Check In') + '</button>';
+          row.querySelector('button').onclick = function () {
+            if (window.SendInviteStorage) {
+              window.SendInviteStorage.toggleGuestCheckIn(eventData.id, g.id);
+              renderGuests();
+            }
+          };
+          container.appendChild(row);
+        });
+      }
+
+      document.getElementById('rsvpForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var entry = window.SendInviteStorage.addRsvp(eventData.id, {
+          name: document.getElementById('rsvpName').value.trim(),
+          status: document.getElementById('rsvpStatus').value,
+          guests: parseInt(document.getElementById('rsvpGuests').value, 10) || 1,
+          diet: document.getElementById('rsvpDiet').value.trim(),
+          message: document.getElementById('rsvpMsg').value.trim()
+        });
+        document.getElementById('rsvpConfirmation').style.display = 'block';
+        if (window.SendInviteQR) {
+          window.SendInviteQR.renderToCanvas(document.getElementById('guestTicketQr'), 'CHECKIN:' + eventData.id + ':' + entry.id + ':' + entry.name, { size: 150 });
+        }
+        e.target.reset();
+        renderGuests();
+      });
+
+      document.getElementById('exportCsvBtn').onclick = function () {
+        var list = window.SendInviteStorage.getRsvpsForEvent(eventData.id);
+        var csv = 'Name,Status,Guests,Dietary,Message,CheckedIn\n' + list.map(function (g) {
+          return [g.name, g.status, g.guests, g.diet || '', (g.message || '').replace(/,/g, ' '), g.checkedIn ? 'Yes' : 'No'].join(',');
+        }).join('\n');
+        var blob = new Blob([csv], { type: 'text/csv' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'guest-list-' + eventData.id + '.csv';
+        a.click();
+      };
+
+      renderGuests();
+    })();
+  </script>
+</body>
+</html>
