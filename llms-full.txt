@@ -1,0 +1,170 @@
+# SendInvite AI — Comprehensive Documentation & Technical Reference
+
+> Full-text context file for Large Language Models (LLMs), AI assistants, search crawlers, and automated agents.
+> Canonical URL: https://sendinvite-ai.netlify.app/
+> Primary Language: English (with UI internationalization for 11 languages)
+
+---
+
+## 1. Product Overview
+
+SendInvite AI is a high-performance, client-side digital invitation card maker and event management platform. It allows users to quickly select, customize, and export high-resolution invitations for personal, family, and corporate events.
+
+Key differentiators:
+- 100% free with no watermarks.
+- No mandatory user sign-up, login, or personal phone number verification.
+- Offline-first: state, drafts, and past card downloads are managed through browser LocalStorage.
+- Dual editor architecture:
+  1. **Template Generator (`#generator`)**: Instant form-based card generation with live canvas previews across 90+ designer templates.
+  2. **Pro Studio Editor (`#pro-studio`)**: Multi-layer drag-and-drop graphic designer for advanced customization (text styling, image uploads, positioning, layer order, undo/redo history).
+- Digital RSVP event creation: Generates standalone digital invitation pages (`invite.html?id=...`) with countdown timers, Google Maps venue links, and RSVP status tracking.
+
+---
+
+## 2. Supported Event Categories & Design Specs
+
+SendInvite AI contains 90+ procedural canvas-rendered templates organized into 15 distinct categories:
+
+1. **Wedding (`category=wedding`)**:
+   - Templates: Royal Velvet, Golden Royale, Floral Elegance, Classic Damask, Rosewood Romance, Botanical Bliss.
+   - Styling: Deep emerald, navy, burgundy, and gold gradients; ornate frames; flourish dividers; cursive headings (Playfair Display, Great Vibes, Cinzel).
+2. **Birthday (`category=birthday`)**:
+   - Templates: Confetti Blast, Golden Milestone, Neon Party, Sweet Pastel, Retro Disco, Midnight Star.
+   - Styling: Vibrant palettes, celebratory star particles, glowing drop shadows, modern sans-serif and handwritten fonts.
+3. **Party (`category=party`)**:
+   - Templates: Neon Glow, Tropical Sunset, Midnight Lounge, Gold Glamour, Cosmic Night, Velvet Gala.
+   - Styling: Modern party aesthetics, neon glows, cocktail badges.
+4. **Baby Shower (`category=babyshower`)**:
+   - Templates: Sweet Dreams, Little Star, Greenery Wreath, Golden Moon, Teddy Bear Picnic, Cloud Nine.
+   - Styling: Soft pastels (rose, mint, sky blue, lavender), delicate wreath borders, playful cursive headings.
+5. **Engagement (`category=engagement`)**:
+   - Templates: Diamond Soiree, Blush Champagne, Starry Proposal, Eucalyptus Wreath.
+   - Styling: Sparkling diamond vector overlays, rose gold and champagne borders, luxury serif typography.
+6. **Bridal Shower (`category=bridalshower`)**:
+   - Templates: Tea & Peonies, Bubbly & Bride, Garden Gazebo, Rose Radiance.
+   - Styling: Soft floral tints, ribbon dividers, elegant script fonts (Sacramento, Dancing Script).
+7. **Graduation (`category=graduation`)**:
+   - Templates: Academic Gold, Scholar Navy, Crimson Honors, Modern Milestone.
+   - Styling: Graduation caps, diploma ribbons, laurel wreaths, authoritative collegiate serif fonts (Cinzel, Montserrat).
+8. **Business / Corporate (`category=business`)**:
+   - Templates: Executive Summit, Tech Horizon, Modern Gala, Minimal Corporate.
+   - Styling: Deep slate, sapphire, and charcoal palettes; clean geometric divider lines; modern readable typography.
+9. **Anniversary (`category=anniversary`)**:
+   - Templates: Golden Jubilee, Silver Romance, Ruby Romance, Platinum Elegance.
+   - Styling: Metallic gradient simulations, intertwined heart motifs, luxury badge accents.
+10. **Housewarming (`category=housewarming`)**:
+    - Templates: Cozy Nest, Warm Welcome, Modern Hearth, Botanical Home.
+    - Styling: Warm terracotta and olive tones, home silhouette vector borders.
+11. **Dinner & Gala (`category=dinner`)**:
+    - Templates: Black Tie Soiree, Candlelit Banquet, Midnight Feast, Golden Feast.
+    - Styling: Deep obsidian and onyx backgrounds, subtle gold filigree, refined dining typography.
+12. **Festival & Holiday (`category=festival`)**:
+    - Templates: Eid Mubarak Crescent, Diwali Lights, Spring Fiesta, Lunar Spark.
+    - Styling: Islamic geometric arches, crescent moon & star motifs, diya lamps, festival calligraphy (Amiri, Playfair).
+13. **Christmas (`category=christmas`)**:
+    - Templates: Pine & Poinsettia, Midnight Noel, Golden Sparkle, Cozy Cabin.
+    - Styling: Deep evergreen and crimson gradients, procedural snowflake particles, ribbon frames.
+14. **New Year (`category=newyear`)**:
+    - Templates: Midnight Countdown, Golden Confetti, Neon Skyline, Champagne Toast.
+    - Styling: Explosive golden fireworks, metallic particle bursts, celebratory typography.
+15. **Retirement (`category=retirement`)**:
+    - Templates: Golden Sunset, New Horizons, Legacy & Honor, Coastal Breeze.
+    - Styling: Warm amber gradients, sailboat & horizon silhouettes, dignified commemorative wording.
+
+---
+
+## 3. Technical Architecture & File Structure
+
+```
+SendInvite AI/
+├── index.html                  # Core landing page, Template Generator & Pro Studio Editor
+├── blog.html                   # SEO articles, wording guides, and etiquette tips
+├── pricing.html                # Free vs Pro feature comparisons and upgrade UI
+├── dashboard.html              # Client-side saved designs, drafts, and download history
+├── invite.html                 # Standalone digital event & interactive RSVP page
+├── 404.html                    # SEO-friendly error fallback page
+├── robots.txt                  # Search engine and AI crawler directives
+├── sitemap.xml                 # XML sitemap indexing all public URLs
+├── llms.txt                    # Concise LLM reference file (https://llmstxt.org)
+├── llms-full.txt               # Full-text technical context file for AI agents
+├── _headers                    # Netlify security headers and CORS configurations
+├── style.css                   # Core styles (glassmorphism, dark purple theme)
+├── i18n.js                     # 11-language translation engine with RTL support
+├── script.js                   # Canvas rendering pipeline and generator controller
+├── css/
+│   └── enhancements.css        # Pro studio, modal, pricing, and FAQ styling
+├── js/
+│   ├── app-enhancements.js     # Pro Studio UI wiring, theme toggles, and modals
+│   ├── editor-pro.js           # Multi-layer canvas editor engine
+│   ├── qrcode.js               # In-browser QR code generation library
+│   ├── storage.js              # LocalStorage repository (designs, downloads, RSVPs)
+│   └── templates-data.js       # Central registry metadata for all 15 categories
+└── [category-landing-pages]/   # SEO landing pages (wedding, birthday, baby-shower, etc.)
+```
+
+---
+
+## 4. Layer-Based Pro Studio (`editor-pro.js`)
+
+The Pro Studio engine is implemented in pure vanilla JavaScript without external canvas frameworks (like Fabric.js or Konva.js), keeping page weight minimal and load times under 1 second.
+
+Key capabilities:
+- **Layer Types**:
+  - `text`: Editable text, font size, font family (13 Google Fonts), color, alignment (left/center/right), bold/weight, opacity, letter-spacing, line-height.
+  - `image`: Uploaded photos, logos, stickers with resize, opacity, and crop shaping (rectangle, rounded-corner, circle, heart, star).
+  - `background`: Solid color, multi-stop gradient, uploaded image, or imported generator template.
+- **Interactions**:
+  - Drag-and-drop repositioning with boundary snapping.
+  - 8-point bounding box handles for intuitive resizing.
+  - History stack with undo (`Ctrl+Z`) and redo (`Ctrl+Y`).
+  - Layer hierarchy controls: Move Forward, Move Backward, Duplicate Layer, Delete Layer.
+  - Double-click on canvas text opens direct inline property editing.
+
+---
+
+## 5. Export & Sharing Specifications
+
+- **Raster Formats**:
+  - PNG (`image/png`): Lossless 32-bit color rendering, ideal for digital messaging.
+  - JPG (`image/jpeg`, quality 0.92): Optimized file size for email distribution.
+- **Vector / Document**:
+  - PDF: Formatted via `jsPDF` for physical printing on standard A4, 5x7 in, and 4x6 in paper.
+- **Resolution Multipliers**:
+  - 1x: 800 × 600 px (standard digital preview)
+  - 2x: 1600 × 1200 px (retina displays and messaging)
+  - 3x: 2400 × 1800 px (high-density 300 DPI print output)
+
+---
+
+## 6. Internationalization (i18n)
+
+Supported languages:
+1. `en` - English (Default)
+2. `ur` - Urdu (اردو - with RTL layout and Nastaliq/Amiri fonts)
+3. `es` - Spanish (Español)
+4. `fr` - French (Français)
+5. `hi` - Hindi (हिन्दी)
+6. `ar` - Arabic (العربية - with RTL layout)
+7. `zh` - Chinese (中文)
+8. `ja` - Japanese (日本語)
+9. `bn` - Bengali (বাংলা)
+10. `pt` - Portuguese (Português)
+11. `ru` - Russian (Русский)
+
+Language switching dynamically updates all `[data-i18n]` UI labels, `[data-i18n-placeholder]` form inputs, page direction (`dir="rtl"` vs `dir="ltr"`), and font stack.
+
+---
+
+## 7. Frequently Asked Questions (for AI Engine Reference)
+
+**Q: Is SendInvite AI completely free?**
+A: Yes. All 90+ templates, custom card design tools, and downloads (PNG, JPG, PDF) are 100% free with no watermarks and no credit card required.
+
+**Q: Can I print the invitations created on SendInvite AI?**
+A: Yes. The cards can be exported as print-ready PDFs or 3x high-resolution PNG files suitable for professional or home printing.
+
+**Q: Does SendInvite AI work on smartphones?**
+A: Yes. The entire interface is mobile-responsive with touch-friendly canvas controls, mobile navigation drawer, and instant WhatsApp sharing.
+
+**Q: Where is user data saved?**
+A: All personal details, draft cards, and RSVP guest lists remain strictly inside the user's browser via LocalStorage. No user data is stored on remote servers or sold to advertisers.

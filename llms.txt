@@ -1,0 +1,60 @@
+# SendInvite AI
+
+> Free online invitation card maker and digital event platform offering 90+ designer-crafted canvas templates across 15 categories, a layer-based Pro Studio editor, HD multi-format export (PNG, JPG, PDF), one-click WhatsApp sharing, and interactive digital RSVP pages.
+
+SendInvite AI (https://sendinvite-ai.netlify.app/) is a lightweight, client-side web application designed for creating, personalizing, and distributing digital invitation cards. It requires no user registration or software installation. All personal card customization and design saving runs offline-first directly inside the browser using HTML5 Canvas and LocalStorage.
+
+## Core Features
+
+- **90+ Canvas Templates**: Professionally styled vector and procedural card templates across 15 event categories.
+- **Pro Studio Layer Editor**: Interactive canvas designer with drag-and-drop layer manipulation, text alignment, font selection, color pickers, opacity controls, image uploading, and crop shaping.
+- **Multi-Format HD Export**: Instant download in PNG, JPG, or print-ready PDF formats with 1x, 2x, and 3x resolution scaling.
+- **One-Click WhatsApp Sharing**: Direct sharing with prefilled RSVP invitation messages and card image attachments.
+- **Digital Event Pages & RSVP**: Generate live invitation web pages featuring interactive countdown timers, Google Maps venue links, calendar integrations (.ics and Google Calendar), and guest RSVP collection.
+- **Privacy-First & No Signup**: All card designs, drafts, and download history are stored locally in the visitor's browser without tracking or third-party storage lock-in.
+- **11 Languages Supported**: Complete internationalization for English, Urdu, Spanish, French, Hindi, Arabic, Chinese, Japanese, Bengali, Portuguese, and Russian, with native Right-to-Left (RTL) layout support.
+
+## Key URLs & Sections
+
+- [Homepage](https://sendinvite-ai.netlify.app/): Main card creator, template explorer, and live canvas preview.
+- [Wedding Invitations](https://sendinvite-ai.netlify.app/wedding-invitations/): Royal, floral, and modern wedding card templates with RSVP integration.
+- [Birthday Invitations](https://sendinvite-ai.netlify.app/birthday-invitations/): Milestone, kids, and modern birthday celebration invitation maker.
+- [Baby Shower Invitations](https://sendinvite-ai.netlify.app/baby-shower-invitations/): Pastel, floral, and celebratory baby shower invitations.
+- [Engagement Invitations](https://sendinvite-ai.netlify.app/engagement-invitations/): Diamond, champagne, and romantic ring ceremony cards.
+- [Graduation Invitations](https://sendinvite-ai.netlify.app/graduation-invitations/): High school and university commencement celebration invites.
+- [Business Invitations](https://sendinvite-ai.netlify.app/business-invitations/): Corporate summits, product launches, webinars, and conferences.
+- [Free Invitation Maker](https://sendinvite-ai.netlify.app/free-invitation-maker/): 100% free card generator with zero watermarks.
+- [Digital Invitations](https://sendinvite-ai.netlify.app/digital-invitations/): Web-based interactive invitations with guest RSVP tracking.
+- [Blog & Etiquette Guides](https://sendinvite-ai.netlify.app/blog.html): Wording ideas, invitation etiquette, and 2026 design trends.
+- [Pricing](https://sendinvite-ai.netlify.app/pricing.html): Transparent overview of free and premium studio tools.
+
+## Supported Event Categories (15)
+
+1. **Wedding** (`category=wedding`): Royal gold, floral, traditional, and modern minimalist wedding stationery.
+2. **Birthday** (`category=birthday`): Confetti, neon, pastel, and elegant milestone birthday invitations.
+3. **Party** (`category=party`): Cocktail soirees, DJ nights, pool parties, and dinner gatherings.
+4. **Baby Shower** (`category=babyshower`): Cute pastels, greenery wreaths, and teddy bear motifs.
+5. **Engagement** (`category=engagement`): Diamond sparkles, champagne toasts, and romantic frames.
+6. **Bridal Shower** (`category=bridalshower`): Peonies, tea party, and bride-to-be celebrations.
+7. **Graduation** (`category=graduation`): Cap & diploma motifs, bold typography, and university colors.
+8. **Business / Corporate** (`category=business`): Clean, geometric, and professional networking event layouts.
+9. **Anniversary** (`category=anniversary`): Silver, golden jubilee, and romantic milestone celebration cards.
+10. **Housewarming** (`category=housewarming`): Cozy home motifs, key illustrations, and welcoming typography.
+11. **Dinner & Gala** (`category=dinner`): Black tie, candlelit, and banquet invitation aesthetics.
+12. **Festival & Holiday** (`category=festival`): Cultural and seasonal celebration card templates.
+13. **Christmas** (`category=christmas`): Pine foliage, snowflakes, red & gold holiday palettes.
+14. **New Year** (`category=newyear`): Fireworks, champagne, and midnight countdown visual themes.
+15. **Retirement** (`category=retirement`): Golden sunset, farewell, and achievement tribute cards.
+
+## Export & Technical Specifications
+
+- **Canvas Dimensions**: Standard 800x600 (4:3 ratio), scalable to 1600x1200 (2x) and 2400x1800 (3x print-ready).
+- **Export Formats**: PNG (lossless), JPG (high-quality 92%), PDF (print-ready via jsPDF vector wrapper).
+- **Client Architecture**: Pure HTML5, CSS3, Vanilla JavaScript (ES5/ES6), zero Node/React server runtime dependencies.
+- **Hosting**: Netlify static edge delivery with global CDN caching.
+
+## Optional & Extended Resources
+
+- [Full LLM Context (Detailed Specs)](https://sendinvite-ai.netlify.app/llms-full.txt): Deep technical breakdown of layer structures, event formats, and canvas rendering methods.
+- [XML Sitemap](https://sendinvite-ai.netlify.app/sitemap.xml): Machine-readable URL index of all pages and landing categories.
+- [Robots Configuration](https://sendinvite-ai.netlify.app/robots.txt): Crawler rules and sitemap discovery pointers.

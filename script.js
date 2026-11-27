@@ -346,35 +346,134 @@
   }
 
   /* ==========================================
-     BACKGROUND IMAGES - Loaded from Unsplash
+     BACKGROUND IMAGES - On-Demand Lazy Loading
+     Only loads images for the currently active category!
      ========================================== */
   var BG_IMAGES = {};
-  var bgImagesLoaded = 0;
-  var bgImagesTotal = 0;
-  var bgImagesReady = false;
+  var loadedCategories = {};
 
-  function loadBgImage(key, url) {
-    bgImagesTotal++;
-    var img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function () {
-      BG_IMAGES[key] = img;
-      bgImagesLoaded++;
-      if (bgImagesLoaded >= bgImagesTotal) {
-        bgImagesReady = true;
-        renderTemplateThumbnails();
-        renderTemplateCard();
+  var BG_IMAGE_URLS = {
+    birthday: [
+      'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1513151233558-d860c5398176?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1558636508-e0db3814bd1d?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1464349153735-7db50ed83c22?w=900&q=75&auto=format'
+    ],
+    wedding: [
+      'https://images.unsplash.com/photo-1519741497674-611481863552?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1487530811176-3780de880c2d?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1505937723767-3d51c615dad8?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=900&q=75&auto=format'
+    ],
+    party: [
+      'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1504196606672-aef5c9cefc92?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1519543504908-630e29224ab2?w=900&q=75&auto=format'
+    ],
+    formal: [
+      'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1507504031003-b417219a0fde?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1474722883778-792e7990302f?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1528823872057-9c018a7a7553?w=900&q=75&auto=format'
+    ],
+    festival: [
+      'https://images.unsplash.com/photo-1561715385-a1596d8b77b5?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1605810230434-7631ac76ec81?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1543589077-47d81606c1bf?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1576485290814-1c72aa4bbb8e?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1549317661-bd32c8ce0afa?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1467810563316-b5476525c0f9?w=900&q=75&auto=format'
+    ],
+    babyshower: [
+      'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1544126592-807ade215a0b?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1519689680058-324335c77eba?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1522771930-78957f8b3f3b?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1504439468489-c8920d796a29?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1590691566903-692bf5ca7493?w=900&q=75&auto=format'
+    ],
+    graduation: [
+      'https://images.unsplash.com/photo-1627556704290-2b1f5853ff78?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1564585222527-c2777e5bc031?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=900&q=75&auto=format'
+    ],
+    anniversary: [
+      'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1494774157365-9e04c6720e47?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1529636798458-92182e662485?w=900&q=75&auto=format'
+    ],
+    business: [
+      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1497366216548-37526070297c?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=900&q=75&auto=format'
+    ],
+    housewarming: [
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1600573472592-401b489a3cdc?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=900&q=75&auto=format',
+      'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=900&q=75&auto=format'
+    ]
+  };
+
+  /* Helper: load images strictly for a specific category on demand */
+  function loadCategoryImages(cat, onDone) {
+    if (!cat) return;
+    if (loadedCategories[cat]) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+    loadedCategories[cat] = true;
+    var urls = BG_IMAGE_URLS[cat];
+    if (!urls || !urls.length) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+
+    var remaining = urls.length;
+    urls.forEach(function (url, index) {
+      var key = cat + '_' + index;
+      if (BG_IMAGES[key]) {
+        remaining--;
+        if (remaining <= 0 && typeof onDone === 'function') onDone();
+        return;
       }
-    };
-    img.onerror = function () {
-      bgImagesLoaded++;
-      if (bgImagesLoaded >= bgImagesTotal) {
-        bgImagesReady = true;
-        renderTemplateThumbnails();
-        renderTemplateCard();
-      }
-    };
-    img.src = url;
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () {
+        BG_IMAGES[key] = img;
+        if (state.category === cat) {
+          renderTemplateThumbnails();
+          renderTemplateCard();
+        }
+        remaining--;
+        if (remaining <= 0 && typeof onDone === 'function') onDone();
+      };
+      img.onerror = function () {
+        remaining--;
+        if (remaining <= 0 && typeof onDone === 'function') onDone();
+      };
+      img.src = url;
+    });
   }
 
   /* Helper: draw image as cover-fit on canvas */
@@ -389,84 +488,12 @@
 
   /* Helper: draw cover image + overlay + ornaments */
   function drawImageBg(ctx, img, w, h, overlayColor) {
-    if (img) {
+    if (img && img.complete && img.naturalWidth !== 0) {
       drawCoverImage(ctx, img, w, h);
     }
     ctx.fillStyle = overlayColor || 'rgba(0,0,0,0.18)';
     ctx.fillRect(0, 0, w, h);
   }
-
-  /* Load all 60 template background images */
-  /* Birthday */
-  loadBgImage('birthday_0', 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=1200&q=80');
-  loadBgImage('birthday_1', 'https://images.unsplash.com/photo-1513151233558-d860c5398176?w=1200&q=80');
-  loadBgImage('birthday_2', 'https://images.unsplash.com/photo-1558636508-e0db3814bd1d?w=1200&q=80');
-  loadBgImage('birthday_3', 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=1200&q=80');
-  loadBgImage('birthday_4', 'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=1200&q=80');
-  loadBgImage('birthday_5', 'https://images.unsplash.com/photo-1464349153735-7db50ed83c22?w=1200&q=80');
-  /* Wedding */
-  loadBgImage('wedding_0', 'https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&q=80');
-  loadBgImage('wedding_1', 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=1200&q=80');
-  loadBgImage('wedding_2', 'https://images.unsplash.com/photo-1487530811176-3780de880c2d?w=1200&q=80');
-  loadBgImage('wedding_3', 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=1200&q=80');
-  loadBgImage('wedding_4', 'https://images.unsplash.com/photo-1505937723767-3d51c615dad8?w=1200&q=80');
-  loadBgImage('wedding_5', 'https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=1200&q=80');
-  /* Party */
-  loadBgImage('party_0', 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&q=80');
-  loadBgImage('party_1', 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=1200&q=80');
-  loadBgImage('party_2', 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=1200&q=80');
-  loadBgImage('party_3', 'https://images.unsplash.com/photo-1504196606672-aef5c9cefc92?w=1200&q=80');
-  loadBgImage('party_4', 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=1200&q=80');
-  loadBgImage('party_5', 'https://images.unsplash.com/photo-1519543504908-630e29224ab2?w=1200&q=80');
-  /* Formal */
-  loadBgImage('formal_0', 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=80');
-  loadBgImage('formal_1', 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1200&q=80');
-  loadBgImage('formal_2', 'https://images.unsplash.com/photo-1507504031003-b417219a0fde?w=1200&q=80');
-  loadBgImage('formal_3', 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=1200&q=80');
-  loadBgImage('formal_4', 'https://images.unsplash.com/photo-1474722883778-792e7990302f?w=1200&q=80');
-  loadBgImage('formal_5', 'https://images.unsplash.com/photo-1528823872057-9c018a7a7553?w=1200&q=80');
-  /* Festival */
-  loadBgImage('festival_0', 'https://images.unsplash.com/photo-1561715385-a1596d8b77b5?w=1200&q=80');
-  loadBgImage('festival_1', 'https://images.unsplash.com/photo-1605810230434-7631ac76ec81?w=1200&q=80');
-  loadBgImage('festival_2', 'https://images.unsplash.com/photo-1543589077-47d81606c1bf?w=1200&q=80');
-  loadBgImage('festival_3', 'https://images.unsplash.com/photo-1576485290814-1c72aa4bbb8e?w=1200&q=80');
-  loadBgImage('festival_4', 'https://images.unsplash.com/photo-1549317661-bd32c8ce0afa?w=1200&q=80');
-  loadBgImage('festival_5', 'https://images.unsplash.com/photo-1467810563316-b5476525c0f9?w=1200&q=80');
-  /* Baby Shower */
-  loadBgImage('babyshower_0', 'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=1200&q=80');
-  loadBgImage('babyshower_1', 'https://images.unsplash.com/photo-1544126592-807ade215a0b?w=1200&q=80');
-  loadBgImage('babyshower_2', 'https://images.unsplash.com/photo-1519689680058-324335c77eba?w=1200&q=80');
-  loadBgImage('babyshower_3', 'https://images.unsplash.com/photo-1522771930-78957f8b3f3b?w=1200&q=80');
-  loadBgImage('babyshower_4', 'https://images.unsplash.com/photo-1504439468489-c8920d796a29?w=1200&q=80');
-  loadBgImage('babyshower_5', 'https://images.unsplash.com/photo-1590691566903-692bf5ca7493?w=1200&q=80');
-  /* Graduation */
-  loadBgImage('graduation_0', 'https://images.unsplash.com/photo-1627556704290-2b1f5853ff78?w=1200&q=80');
-  loadBgImage('graduation_1', 'https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=1200&q=80');
-  loadBgImage('graduation_2', 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=1200&q=80');
-  loadBgImage('graduation_3', 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1200&q=80');
-  loadBgImage('graduation_4', 'https://images.unsplash.com/photo-1564585222527-c2777e5bc031?w=1200&q=80');
-  loadBgImage('graduation_5', 'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=1200&q=80');
-  /* Anniversary */
-  loadBgImage('anniversary_0', 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=1200&q=80');
-  loadBgImage('anniversary_1', 'https://images.unsplash.com/photo-1494774157365-9e04c6720e47?w=1200&q=80');
-  loadBgImage('anniversary_2', 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=1200&q=80');
-  loadBgImage('anniversary_3', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&q=80');
-  loadBgImage('anniversary_4', 'https://images.unsplash.com/photo-1518998053901-5348d3961a04?w=1200&q=80');
-  loadBgImage('anniversary_5', 'https://images.unsplash.com/photo-1529636798458-92182e662485?w=1200&q=80');
-  /* Business */
-  loadBgImage('business_0', 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80');
-  loadBgImage('business_1', 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=1200&q=80');
-  loadBgImage('business_2', 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=1200&q=80');
-  loadBgImage('business_3', 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=1200&q=80');
-  loadBgImage('business_4', 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&q=80');
-  loadBgImage('business_5', 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=1200&q=80');
-  /* Housewarming */
-  loadBgImage('housewarming_0', 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=80');
-  loadBgImage('housewarming_1', 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=1200&q=80');
-  loadBgImage('housewarming_2', 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1200&q=80');
-  loadBgImage('housewarming_3', 'https://images.unsplash.com/photo-1600573472592-401b489a3cdc?w=1200&q=80');
-  loadBgImage('housewarming_4', 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1200&q=80');
-  loadBgImage('housewarming_5', 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200&q=80');
 
   /* ==========================================
      PREMIUM TEMPLATES (30 total)
@@ -1725,6 +1752,7 @@
           btn.setAttribute('aria-selected', 'true');
           state.category = btn.getAttribute('data-category');
           state.templateIndex = 0;
+          loadCategoryImages(state.category);
           renderTemplateThumbnails();
           renderTemplateCard();
         });
@@ -1974,6 +2002,7 @@
 
     /* Initial render */
     if (document.getElementById('templateGrid')) {
+      loadCategoryImages(state.category);
       renderTemplateThumbnails();
       renderTemplateCard();
     }
@@ -1986,6 +2015,7 @@
         if (!TEMPLATES[cat]) return;
         state.category = cat;
         state.templateIndex = 0;
+        loadCategoryImages(cat);
         var matchingTab = document.querySelector('.tab-btn[data-category="' + cat + '"]');
         if (matchingTab) {
           document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
@@ -1999,6 +2029,7 @@
         if (!TEMPLATES[cat]) return;
         state.category = cat;
         state.templateIndex = idx || 0;
+        loadCategoryImages(cat);
         var matchingTab = document.querySelector('.tab-btn[data-category="' + cat + '"]');
         if (matchingTab) {
           document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
